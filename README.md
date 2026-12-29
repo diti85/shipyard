@@ -1,5 +1,7 @@
 # Shipyard
 
+[![CI](https://github.com/diti85/shipyard/actions/workflows/ci.yml/badge.svg)](https://github.com/diti85/shipyard/actions/workflows/ci.yml)
+
 Shipyard is a small set of Bash scripts that lets several AI coding agents, or people, work on one git repository at the same time. Each task gets its own folder, and one command takes finished work to `main` safely.
 
 <p>
@@ -145,7 +147,7 @@ Each of these is proven by `shipyard selftest`, under the heading in the second 
 - The lock remembers a process number. If a ship is killed outright and the system gives that number to another program, the next ship waits until its timeout, then names the file to delete.
 - `ship` puts no time limit on your own commands. A check that hangs holds the lock.
 - Rebasing flattens merge commits on a task branch.
-- It has been run on macOS with Bash 3.2. The code avoids features that Bash 5 or Linux would treat differently, but it has not been run there yet.
+- Every push runs the selftest on macOS with Bash 3.2 and on Ubuntu with Bash 5.3. Other systems have not been tried.
 
 ## Where this comes from
 
