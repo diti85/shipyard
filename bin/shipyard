@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# shipyard: several agents, one git repository, one safe way to main. See README.md.
+set -euo pipefail
+
+# Follow symlinks by hand (macOS readlink has no -f), so a link in ~/bin finds the real folder.
+self=${BASH_SOURCE[0]}
+while [ -L "$self" ]; do
+  link=$(readlink "$self")
+  case "$link" in
+    /*) self=$link ;;
+    *)  self=$(dirname "$self")/$link ;;
+  esac
+done
+unset CDPATH
+SHIPYARD_HOME=$(cd "$(dirname "$self")/.." && pwd -P)
+SHIPYARD_VERSION=0.1.0
+
+# A git alias or git hook that calls shipyard leaks these, and they would point every git call here
+# at the wrong checkout.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_COMMON_DIR GIT_PREFIX
+
+# shellcheck source=../lib/common.sh
+. "$SHIPYARD_HOME/lib/common.sh"
+
+usage() {
+  cat <<'USAGE'
+usage: shipyard <command> [options]
+
+  init [--claude]             write shipyard.conf; --claude also installs the Claude Code hooks
+  new <task> [--from <ref>]   new branch and worktree from the latest remote main; prints its path
+  ship [--no-verify] [--no-wait] [--timeout SECONDS]
+                              lock, rebase, verify, push, confirm the deploy
+  status                      one line per worktree
+  gc [--dry-run]              remove task worktrees that are merged and clean
+  metrics [--since DAYS]      how the ships have been going
+  doctor                      check tools, config and hooks
+  selftest                    prove the guarantees in a throwaway sandbox (no network)
+
+Exit codes of ship:
+  0 shipped             1 unexpected error      2 refused, nothing was tried
+  3 rebase conflict     4 a check failed        5 PRE_PUSH_CMD failed
+  6 push failed         7 pushed, but not confirmed live
+  8 gave up waiting for another ship            130/143 interrupted
+USAGE
+}
+
+command=${1:-help}
+[ $# -eq 0 ] || shift
+case "$command" in
+  init)           . "$SHIPYARD_HOME/lib/init.sh";      cmd_init "$@" ;;
+  new|status|gc)  . "$SHIPYARD_HOME/lib/worktrees.sh"; "cmd_$command" "$@" ;;
+  ship)           . "$SHIPYARD_HOME/lib/ship.sh";      cmd_ship "$@" ;;
+  metrics)        . "$SHIPYARD_HOME/lib/metrics.sh";   cmd_metrics "$@" ;;
+  doctor)         . "$SHIPYARD_HOME/lib/doctor.sh";    cmd_doctor "$@" ;;
+  selftest)       exec "$BASH" "$SHIPYARD_HOME/test/selftest.sh" "$@" ;;
+  version|--version) echo "shipyard $SHIPYARD_VERSION" ;;
+  help|-h|--help) usage ;;
+  *)              usage >&2; die "unknown command: $command" 2 ;;
+esac

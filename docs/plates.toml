@@ -1,0 +1,39 @@
+# The images in the README. Built with https://github.com/diti85/plates:
+#   plates build docs/plates.toml
+
+out = "img"
+readme_base = "docs/img"
+theme = "lacquer"
+
+[[plate]]
+name = "banner"
+kind = "card"
+kicker = "Bash · git · jq"
+title = "Shipyard"
+summary = "Several coding agents, one repository. Each task gets its own worktree, and one command takes finished work to main."
+stats = [["130", "selftest cases"], ["1", "ship at a time"], ["0", "force pushes"]]
+visual = { kind = "lanes", lanes = 4, steps = ["lock", "rebase", "check", "push"], caption = "4 agents, 4 worktrees, one main", end = "live" }
+
+[[plate]]
+name = "two-agents"
+kind = "terminal"
+title = "demo/demo.sh: two agents ship at the same moment"
+alt = "A recorded run. Agent 1 rebases, runs the checks, pushes and sees its commit live. Agent 2 waits for the lock, rebases over agent 1, then ships too."
+lines = [
+  "agent 1 | [shipyard] attempt 1: task/search is rebased onto origin/main (65d1cbc), now at f4987bc",
+  "agent 1 | [shipyard] verify: sleep 2; echo tests passed",
+  "agent 2 | [shipyard] waiting: task/search (pid 46567) is shipping",
+  "agent 1 | [shipyard] pushed f4987bc to origin/main",
+  "agent 1 | [shipyard] main checkout fast-forwarded to f4987bc",
+  "agent 1 | [shipyard] live: the deploy serves f4987bc",
+  "agent 1 | SHIPPED f4987bc Add search",
+  "agent 2 | [shipyard] attempt 1: task/billing is rebased onto origin/main (f4987bc), now at 769eb7a",
+  "agent 2 | [shipyard] verify: sleep 2; echo tests passed",
+  "agent 2 | [shipyard] pushed 769eb7a to origin/main",
+  "agent 2 | [shipyard] live: the deploy serves 769eb7a",
+  "agent 2 | SHIPPED 769eb7a Add billing",
+  "$ git log --oneline --graph",
+  "* 769eb7a Add billing",
+  "* f4987bc Add search",
+  "* 65d1cbc first commit",
+]

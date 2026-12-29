@@ -1,0 +1,53 @@
+
+# Two agents each start a task from the same main.
+app $ shipyard new search
+[shipyard] created task/search at 65d1cbc
+/demo/app-worktrees/search
+app $ shipyard new billing
+[shipyard] created task/billing at 65d1cbc
+/demo/app-worktrees/billing
+
+# Each one commits in its own worktree.
+app-worktrees/search $ git add search.txt
+app-worktrees/search $ git commit -qm "Add search"
+app-worktrees/billing $ git add billing.txt
+app-worktrees/billing $ git commit -qm "Add billing"
+app $ shipyard status
+TASK                     BRANCH                         +/- MAIN   TREE   MERGED    LAST COMMIT
+(main checkout)          main                           +0/-0      clean  -         0m ago
+billing                  task/billing                   +1/-0      clean  no        0m ago
+search                   task/search                    +1/-0      clean  no        0m ago
+
+# Both ship at once. Agent 2 waits for the lock, then rebases over agent 1.
+agent 1 | [shipyard] attempt 1: task/search is rebased onto origin/main (65d1cbc), now at f4987bc
+agent 1 | [shipyard] verify: sleep 2; echo tests passed
+agent 2 | [shipyard] waiting: task/search (pid 46567) is shipping
+agent 1 | [shipyard] pushed f4987bc to origin/main
+agent 1 | [shipyard] main checkout fast-forwarded to f4987bc
+agent 1 | [shipyard] waiting up to 900s for the deploy to serve f4987bc
+agent 1 | [shipyard] live: the deploy serves f4987bc
+agent 1 | SHIPPED f4987bc Add search
+agent 2 | [shipyard] attempt 1: task/billing is rebased onto origin/main (f4987bc), now at 769eb7a
+agent 2 | [shipyard] verify: sleep 2; echo tests passed
+agent 2 | [shipyard] pushed 769eb7a to origin/main
+agent 2 | [shipyard] main checkout fast-forwarded to 769eb7a
+agent 2 | [shipyard] waiting up to 900s for the deploy to serve 769eb7a
+agent 2 | [shipyard] live: the deploy serves 769eb7a
+agent 2 | SHIPPED 769eb7a Add billing
+
+# Both are on main, in one straight line, and nothing was lost.
+app $ git log --oneline --graph
+* 769eb7a Add billing
+* f4987bc Add search
+* 65d1cbc first commit
+app $ shipyard metrics
+ship runs            2
+outcomes             shipped 2
+needed a 2nd rebase  0
+median seconds       lock 5, rebase 0, verify 2.5, pre_push -, push 0, deploy 6, total 13.5
+
+# Clean up.
+app $ shipyard gc
+removed  /demo/app-worktrees/billing (task/billing is merged)
+removed  /demo/app-worktrees/search (task/search is merged)
+removed 2 worktree(s)

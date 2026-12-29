@@ -1,0 +1,40 @@
+# shellcheck shell=bash disable=SC2034
+# Shipyard settings for this repository. This is a Bash file that shipyard reads: no spaces around =.
+# Everything is optional. A commented line shows the default, or an example where it says so.
+# Commands run with bash, from the top folder of the task worktree.
+
+# The branch everyone ships to, and the remote it lives on.
+# MAIN_BRANCH=main
+# REMOTE=origin
+
+# Where task worktrees go. Default: a folder next to the repository called <repo>-worktrees.
+# WORKTREE_ROOT=../my-worktrees
+
+# shipyard new fix-login makes the branch task/fix-login.
+# BRANCH_PREFIX=task/
+
+# Runs once in each new worktree. $SHIPYARD_MAIN is the path of the main checkout, for copying
+# files that git ignores. Example:
+# SETUP_CMD='cp "$SHIPYARD_MAIN/.env.local" . && npm ci'
+
+# Run in this order before every push. The first failure stops the ship. Example:
+VERIFY_CMDS=(
+  # 'npm run lint'
+  # 'npm test'
+)
+
+# Runs after the checks and before the push, for example to apply database migrations. It runs
+# again if main moved and the ship starts over, so running it twice must be safe. Example:
+# PRE_PUSH_CMD='npm run db:migrate'
+
+# How to tell that a commit is live. Set one of the two.
+# A command that exits 0 when the commit is live. The full commit id is $1 and $SHIPYARD_SHA.
+# DEPLOY_CHECK_CMD='./scripts/is-live.sh "$1"'
+# Or a page that contains the commit id, or its first 7 characters.
+# DEPLOY_CHECK_URL=https://example.com/version
+
+# Seconds to wait for the deploy.
+# DEPLOY_TIMEOUT=900
+
+# How many times to rebase and check again when main keeps moving.
+# SHIP_MAX_ATTEMPTS=3
